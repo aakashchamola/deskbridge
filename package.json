@@ -1,0 +1,74 @@
+{
+  "name": "deskbridge",
+  "productName": "DeskBridge",
+  "version": "0.1.0",
+  "description": "Control another PC on your network: screen, mouse, keyboard, sound, microphone, clipboard and files.",
+  "main": "main.js",
+  "desktopName": "deskbridge.desktop",
+  "private": true,
+  "license": "MIT",
+  "author": "Aakash Chamola",
+  "homepage": "https://github.com/aakashchamola/deskbridge#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/aakashchamola/deskbridge.git" },
+  "bugs": { "url": "https://github.com/aakashchamola/deskbridge/issues" },
+  "keywords": ["remote-desktop", "screen-sharing", "webrtc", "electron", "windows", "linux", "wayland", "lan"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "electron .",
+    "test": "node scripts/test-modules.js && node scripts/test-nearby.js",
+    "icon": "electron scripts/render-icon.js",
+    "pack": "node scripts/pack.js",
+    "dist": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux deb --publish never"
+  },
+  "dependencies": {
+    "koffi": "^3.6.0",
+    "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "electron": "^39.8.10",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.aakashchamola.deskbridge",
+    "productName": "DeskBridge",
+    "copyright": "Copyright © 2026 Aakash Chamola",
+    "directories": { "output": "dist/installer" },
+    "files": ["main.js", "preload.js", "lib/**", "renderer/**", "assets/icon.png", "package.json", "LICENSE"],
+    "asarUnpack": ["lib/portal.py", "**/*.node"],
+    "npmRebuild": false,
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "assets/icon.png",
+      "artifactName": "DeskBridge-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "DeskBridge",
+      "uninstallDisplayName": "DeskBridge"
+    },
+    "linux": {
+      "syncDesktopName": true,
+      "desktop": {
+        "entry": { "Actions": "Quit;" },
+        "desktopActions": { "Quit": { "Name": "Quit DeskBridge", "Exec": "/opt/DeskBridge/deskbridge --quit" } }
+      },
+      "target": [{ "target": "deb", "arch": ["x64"] }],
+      "category": "Network",
+      "icon": "assets/icon.png",
+      "maintainer": "Aakash Chamola <aakashchamola@users.noreply.github.com>",
+      "synopsis": "Control another PC on your network",
+      "artifactName": "DeskBridge-${version}-${arch}.${ext}"
+    },
+    "deb": {
+      "compression": "gz",
+      "depends": ["libgtk-3-0", "libnotify4", "libnss3", "libxss1", "libxtst6", "xdg-utils", "libatspi2.0-0", "libuuid1", "libsecret-1-0", "python3", "python3-gi", "gir1.2-gstreamer-1.0", "gstreamer1.0-plugins-base", "gstreamer1.0-pipewire", "xdg-desktop-portal"]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+  <title>DeskBridge</title>
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <header class="topbar">
+    <img src="../assets/icon.png" alt="" width="30" height="30">
+    <div class="brand">DeskBridge</div>
+    <div class="me">This PC is <b id="me">…</b></div>
+    <button type="button" id="quit" title="Stop DeskBridge completely. Closing the window keeps it running.">Quit</button>
+  </header>
+
+  <div id="requests" class="requests"></div>
+
+  <main>
+    <div id="using" class="using"></div>
+
+    <section id="setup" class="card setup" hidden>
+      <h2>Let this PC be controlled</h2>
+      <p id="setup-text">Ubuntu asks for your permission once. Without it, someone has to be at this PC the first time you connect.</p>
+      <ol><li>Turn on <b>Allow Remote Interaction</b></li><li>Click the picture of your <b>screen</b></li><li>Press <b>Share</b></li></ol>
+      <button type="button" class="primary" id="setup-go">Give permission</button>
+      <p id="setup-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section>
+      <h1>Your PCs</h1>
+      <div id="devices" class="devices"></div>
+    </section>
+
+    <h2 class="more">When this PC is used</h2>
+    <section class="card">
+      <label class="switch"><span><b>Share this microphone</b><small>Connected PCs hear you. Off until you turn it on.</small></span><input type="checkbox" id="shareMic"></label>
+      <label class="field" id="mic-field" hidden>Microphone<select id="micId"></select></label>
+      <label class="switch"><span><b>Share copy and paste</b><small>Copied text works on both PCs while one controls the other</small></span><input type="checkbox" id="clipboard"></label>
+      <label class="switch"><span><b>Start with the computer</b><small>Opens in the background, so you can connect any time after sign-in</small></span><input type="checkbox" id="autostart"></label>
+      <label class="switch"><span><b>Let nearby PCs find this one</b><small>When off, no PC can connect to this one</small></span><input type="checkbox" id="visible"></label>
+      <label class="field">Name other PCs see<input id="displayName" spellcheck="false" maxlength="64"></label>
+      <button type="button" class="link" id="setup-again" hidden>Give the screen permission again (other screens, or if the picture stays black)</button>
+    </section>
+
+    <details class="card">
+      <summary>Log</summary>
+      <div class="body"><pre id="log"></pre><span class="muted" id="version"></span></div>
+    </details>
+  </main>
+  <script src="home.js"></script>
+</body>
+</html>
