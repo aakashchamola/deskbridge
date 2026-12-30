@@ -15,6 +15,7 @@ const user32 = koffi.load('user32.dll');
 const POINT = koffi.struct('TPOINT', { x: 'int32', y: 'int32' });
 const GetCursorPos = user32.func('int __stdcall GetCursorPos(_Out_ TPOINT *p)');
 const GetSystemMetrics = user32.func('int __stdcall GetSystemMetrics(int n)');
+const GetKeyState = user32.func('int16 __stdcall GetKeyState(int key)');
 const pointer = () => { const p = {}; GetCursorPos(p); return p; };
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'db-app-'));
@@ -101,9 +102,17 @@ async function attach(port, page) {
   await viewer.ev(`link.seq++; tell({ t: 'b', b: 0, d: 1, n: link.seq, ${pos} }); tell({ t: 'b', b: 0, d: 0, n: link.seq, ${pos} })`);
   await desk.until('the click', "document.activeElement.id === 'displayName'");
   await keys('+ControlLeft'); await tap('KeyA'); await keys('-ControlLeft');
-  await tap('KeyO', 'KeyK'); await keys('+ShiftLeft'); await tap('KeyX'); await keys('-ShiftLeft'); await tap('ArrowLeft', 'Digit7', 'End', 'Numpad5', 'Backspace', 'Delete');
+  await tap('KeyO', 'KeyK'); await keys('+ShiftLeft'); await tap('KeyX'); await keys('-ShiftLeft'); await tap('ArrowLeft', 'Digit7', 'End', 'Delete');
   await sleep(500);
   assert.strictEqual(await desk.ev("document.querySelector('#displayName').value"), 'ok7X');
+  // The number pad types digits only while NumLock is on at the controlled PC, as on its own keyboard.
+  const numLock = GetKeyState(0x90) & 1;
+  await tap('Numpad5'); await sleep(300);
+  assert.strictEqual(await desk.ev("document.querySelector('#displayName').value"), numLock ? 'ok7X5' : 'ok7X', `NumLock ${numLock}`);
+  if (numLock) await tap('Backspace');
+  await tap('KeyZ', 'Backspace'); await sleep(300);
+  assert.strictEqual(await desk.ev("document.querySelector('#displayName').value"), 'ok7X');
+  console.log(`   (NumLock was ${numLock ? 'on' : 'off'})`);
   console.log('4. click, letters, Shift, Ctrl, arrows, Home/End block and Backspace work');
 
   await keys('+ControlLeft'); await tap('KeyA', 'KeyC'); await keys('-ControlLeft');
