@@ -79,6 +79,9 @@ async function attach(port, page) {
   const bright = await viewer.ev("(() => { const c = new OffscreenCanvas(64, 64), g = c.getContext('2d'); g.drawImage(video, 0, 0, 64, 64); return g.getImageData(0, 0, 64, 64).data.reduce((a, b, i) => a + (i % 4 < 3 ? b : 0), 0); })()");
   assert(bright > 0, 'the picture is black');
 
+  // Both apps share one screen here, so a pointer moved over the viewer would be sent on again
+  // as a new movement. With two PCs that cannot happen: switch the viewer's own mouse off.
+  await viewer.ev("stage.style.pointerEvents = 'none'");
   for (const [x, y] of [[0.5, 0.5], [0.1, 0.9], [0.93, 0.07], [0, 0], [1, 1]]) {
     await viewer.ev(`sendMove({ x: ${x}, y: ${y} })`);
     await sleep(250);
